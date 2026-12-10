@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Job aid: a personnel request in ROADS (practice copy)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0d1f22;--deep:#10292d;--ember:#c4541f;--ochre:#9a6b12;--cream:#f7f2e7;--line:#d9d2c3;--mute:#4c5a5d;--red:#c8102e}
+*{box-sizing:border-box}
+html{background:#e9e4d8}
+body{margin:0;font-family:Figtree,"Segoe UI",system-ui,sans-serif;color:var(--ink);font-size:14.5px;line-height:1.42}
+.page{width:11in;min-height:8.5in;margin:24px auto;background:#fffdf8;padding:.42in .5in .36in;box-shadow:0 10px 40px rgba(0,0,0,.18);display:flex;flex-direction:column}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;border-bottom:3px solid var(--deep);padding-bottom:10px}
+.kick{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ember)}
+h1{margin:2px 0 0;font-size:28px;line-height:1.1;font-weight:900;letter-spacing:-.01em}
+.tag{font-size:12.5px;font-weight:700;color:var(--mute);text-align:right;white-space:nowrap}
+.tag b{display:inline-block;background:var(--deep);color:#fff;border-radius:6px;padding:3px 9px;margin-bottom:4px;font-size:12px;letter-spacing:.04em}
+.cols{display:grid;grid-template-columns:1.18fr 1fr;gap:26px;margin-top:14px;flex:1}
+h2{font-size:15px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:var(--deep);margin:0 0 8px;display:flex;align-items:center;gap:8px}
+h2::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--ember)}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 9px 40px;margin-bottom:9px;border-bottom:1px solid var(--line)}
+ol.steps li:last-child{border-bottom:0;margin-bottom:0}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--deep);color:#fff;font-weight:900;display:grid;place-items:center;font-size:15px}
+.st{font-weight:800;font-size:15.5px}
+.ui{font-weight:700;background:#efe9dc;border:1px solid var(--line);border-radius:4px;padding:0 5px;white-space:nowrap}
+.rule{margin-top:12px;border:2px solid var(--ember);border-radius:10px;padding:10px 14px;background:#fff6ef}
+.rule .big{font-size:17px;font-weight:900}
+.rule .eg{margin-top:4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:700}
+.chip{border-radius:999px;padding:2px 10px;font-weight:800;font-size:13.5px;border:1.5px solid var(--deep)}
+.chip.d{background:var(--deep);color:#fff}
+.box{border:1px solid var(--line);border-radius:10px;padding:10px 13px;margin-bottom:12px;background:#fff}
+.path{display:flex;flex-wrap:wrap;gap:4px 0;align-items:stretch;margin:2px 0 6px}
+.path span{position:relative;background:#eef3f2;border:1px solid #c9d6d3;padding:4px 8px 4px 13px;font-size:12.5px;line-height:1.2;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,0 100%,8px 50%)}
+.path span:first-child{padding-left:8px;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,0 100%)}
+.path b{display:block;font-size:13px}
+.path i{font-style:normal;color:var(--mute);font-weight:600}
+.flag{color:var(--red);font-weight:900}
+ul.tight{margin:4px 0 0;padding-left:18px}
+ul.tight li{margin-bottom:3px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini{font-size:13px}
+.mini .h{font-weight:800;font-size:14px;margin-bottom:2px}
+footer{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:18px;font-size:11.5px;color:var(--mute)}
+footer b{color:var(--ink)}
+.print{position:fixed;right:18px;top:14px;background:var(--deep);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:800 15px Figtree,system-ui,sans-serif;cursor:pointer}
+.print:focus-visible{outline:3px solid var(--ember);outline-offset:2px}
+@page{size:letter landscape;margin:0}
+@media print{html{background:#fff}.page{margin:0;box-shadow:none;width:11in;height:8.5in}.print{display:none}}
+@media (max-width:1100px){.page{width:auto;margin:0;min-height:0}.cols{grid-template-columns:1fr}.print{position:static;margin:12px}}
+</style>
+</head>
+<body>
+<button class="print" type="button" onclick="window.print()">Print or save as PDF</button>
+<main class="page">
+  <header>
+    <div>
+      <div class="kick">Job aid · Agency duty officers</div>
+      <h1>A personnel request in ROADS, from handover to arrival</h1>
+    </div>
+    <div class="tag"><b>PRACTICE COPY</b><br>Sample data. Not connected to ROADS.</div>
+  </header>
+
+  <div class="cols">
+    <section aria-labelledby="h-send">
+      <h2 id="h-send">Send the request</h2>
+      <ol class="steps">
+        <li><span class="st">Find your draft, or start a new one.</span> Set the switch to <span class="ui">Receiving</span>. A draft started on the last shift is listed there. To start fresh, choose <span class="ui">New Request</span>.</li>
+        <li><span class="st">Fill in the request details.</span> Add your agency's own reference number, so you can match it to your records. Set <span class="ui">Request Type</span> to <span class="ui">Personnel</span>.</li>
+        <li><span class="st">Name who CIFFC should call.</span> <span class="ui">Requested By</span> is you, with a number where CIFFC can reach you. If the request will still be open when your shift ends, add the next shift as a contact too.</li>
+        <li><span class="st">Add the resources.</span> Sub-category <span class="ui">Crew</span>, then the item: <span class="ui">CRW1 (EA)</span>, <span class="ui">CRW1 (IA)</span>, <span class="ui">CRW2 (SA)</span> or <span class="ui">CRW3 (MU)</span>. Crew size fills in: 5 for an initial attack crew, 20 for the others. Then the delivery location, the arrival date and the duration, which starts at 14 days.</li>
+        <li><span class="st">Save, check, then submit.</span> <span class="ui">Save</span> keeps a draft that only your agency can see. <span class="ui">Submit</span> sends it to CIFFC and gives you a request number (RR-###).</li>
+      </ol>
+      <div class="rule" role="note">
+        <div class="big">Quantity counts crews. Crew size counts the people in each crew.</div>
+        <div class="eg">Two crews of twenty: <span class="chip d">Quantity 2</span> <span class="chip">Size 20</span> = 40 people</div>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-after">
+      <h2 id="h-after">After you submit</h2>
+      <div class="box">
+        <div class="path" aria-label="Status path">
+          <span><b>Submitted</b><i>CIFFC</i></span><span><b>Shopping</b><i>Lending agencies</i></span><span><b>Offered</b><i>CIFFC</i></span><span><b>Issued</b><i>Lending agency</i></span><span><b>Mobilizing</b><i>Your agency</i></span><span><b>Arrived</b></span>
+        </div>
+        <div class="mini">Under each status: who has the next step. A <span class="flag">red flag</span> beside your agency in <span class="ui">Action Required By</span> means the next step is yours.</div>
+      </div>
+      <div class="two">
+        <div class="box mini">
+          <div class="h">Something changed?</div>
+          You can't edit a submitted request. Open it and use <span class="ui">Change Request</span> to describe what's different. Don't cancel and start again: cancelling pulls it back from agencies already looking at it, and costs can apply once orders are issued.
+        </div>
+        <div class="box mini">
+          <div class="h">Crews arriving</div>
+          Open the order. If only some have arrived, tick those and <span class="ui">Save</span>: it records them and sends no notifications. When everyone is there, <span class="ui">Submit</span> confirms the arrival.
+        </div>
+      </div>
+      <div class="box mini">
+        <div class="h">When your agency is lending</div>
+        <ul class="tight">
+          <li>Set the switch to <span class="ui">Lending</span> and open the request.</li>
+          <li>Enter only what you can offer, row by row. Add a comment if it helps CIFFC decide. If you have nothing, use <span class="ui">Unable to Fill</span>.</li>
+          <li>Available doesn't mean ordered. Crews wait until CIFFC confirms your agency was selected.</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <span>Summarized from the ROADS course pages: <b>Requesting Personnel; Resource Request Common Fields; Review, Update, Cancel Requests; ROADS Statuses; Personnel Arrival Confirmation; Responding to Availability Requests.</b></span>
+    <span style="white-space:nowrap">Practice copy · Sample data</span>
+  </footer>
+</main>
+</body>
+</html>
