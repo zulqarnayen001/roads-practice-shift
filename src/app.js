@@ -14,7 +14,8 @@
 
   /* ---------------- stage scaling ---------------- */
   let SCALE = 1;
-  function fit() { SCALE = Math.min(innerWidth / 1280, innerHeight / 720); stage.style.transform = `translate(-50%,-50%) scale(${SCALE})`; }
+  const frame = $("#frame");
+  function fit() { SCALE = Math.min(innerWidth / 1280, innerHeight / 780); frame.style.transform = `translate(-50%,-50%) scale(${SCALE})`; }
   addEventListener("resize", fit); fit();
 
   /* ---------------- media paths ---------------- */
@@ -50,7 +51,14 @@
       cleanup = executor((v) => { s.removeEventListener("abort", onAbort); res(v); }) || (() => {});
     });
   }
-  const wait = (ms) => guard((done) => { const t = setTimeout(done, ms); return () => clearTimeout(t); });
+  /* Every timer in the script runs on a clock that stops while the player is paused. */
+  let PAUSED = false;
+  function after(ms, fn) {
+    let left = ms, last = performance.now();
+    const id = setInterval(() => { const now = performance.now(); if (!PAUSED) left -= now - last; last = now; if (left <= 0) { clearInterval(id); fn(); } }, 25);
+    return () => clearInterval(id);
+  }
+  const wait = (ms) => guard((done) => after(ms, done));
   /* wait for a ROADS event matching fn */
   const until = (fn) => guard((done) => { const off = R.on((e) => { if (fn(e)) { off(); done(e); } }); return off; });
   /* wait for an engine UI signal */
@@ -157,12 +165,18 @@
   }
   function clearTask() { task = null; }
 
-  /* say a line: voice + caption; resolves when it ends */
+  /* say a line: voice + caption; resolves when it ends, after a short beat so lines never run into each other.
+     The player can replay or skip the line that is playing (curLine). */
+  let curLine = null, chSaid = 0;
+  /* lines recorded faster than about 165 words a minute play a little slower (pitch is kept) */
+  const RATE = {"a2": 0.88, "a3b": 0.97, "a4": 0.95, "b1": 0.91, "b3": 0.91, "b6": 0.94, "b8": 0.89, "b10": 0.93, "c6": 0.92, "d0": 0.88, "d1cx": 0.88, "d1marc2": 0.88, "d2": 0.94, "d3a": 0.88, "d3dup": 0.88, "d5b": 0.96, "d5bad": 0.96, "e2": 0.88, "z1": 0.88, "z2": 0.91};
+  const gapFor = (text, opts) => opts.gap ?? (opts.keep ? 350 : (opts.film ? 1100 : 750) + Math.min(650, text.length * 3));
   function say(id, opts = {}) {
     const L = LINES[id];
     if (!L) return Promise.resolve();
     const [spk, text] = L;
     lastLine = id;
+    chSaid++;
     transcript.push([spk, text]);
     renderTranscript();
     caption(spk, text);
@@ -170,20 +184,45 @@
     duck(true);
     LISTEN++;
     $("#monitor").classList.add("listening");
-    const unlock = () => { LISTEN = Math.max(0, LISTEN - 1); if (!LISTEN) $("#monitor").classList.remove("listening"); };
+    let locked = true;
+    const unlock = () => { if (!locked) return; locked = false; LISTEN = Math.max(0, LISTEN - 1); if (!LISTEN) $("#monitor").classList.remove("listening"); };
     return guard((done) => {
-      let fin = false;
-      const end = () => { if (fin) return; fin = true; unlock(); duck(false); setTimeout(() => { if (task && !opts.keep) drawTask(); }, 50); done(); };
-      if (P.sound) {
-        voice.src = VO(id);
-        voice.volume = 1;
-        voice.onended = end;
-        voice.onerror = () => setTimeout(end, est(text));
-        voice.play().catch(() => setTimeout(end, est(text)));
-      } else {
-        setTimeout(end, est(text));
-      }
-      return () => { if (!fin) unlock(); fin = true; voice.onended = null; voice.pause(); duck(false); };
+      let fin = false, stopGap = null, stopEst = null;
+      const me = { id, text, t0: performance.now() };
+      curLine = me;
+      const finish = () => { stopGap = null; unlock(); if (curLine === me) curLine = null; setTimeout(() => { if (task && !opts.keep) drawTask(); }, 50); done(); };
+      const end = (now) => {
+        if (fin) return; fin = true;
+        stopEst && stopEst();
+        voice.onended = null; voice.onerror = null;
+        duck(false);
+        me.spoken = true;
+        const g = now ? 0 : gapFor(text, opts);
+        if (g) stopGap = after(g, finish); else finish();
+      };
+      const play = () => {
+        fin = false; me.spoken = false;
+        if (P.sound) {
+          voice.src = VO(id);
+          voice.volume = 1;
+          voice.preservesPitch = true;
+          voice.defaultPlaybackRate = voice.playbackRate = RATE[id] || 1;
+          voice.onended = () => end();
+          voice.onerror = () => { stopEst = after(est(text), () => end()); };
+          voice.play().catch(() => { stopEst = after(est(text), () => end()); });
+        } else {
+          stopEst = after(est(text), () => end());
+        }
+      };
+      me.skip = () => { if (!fin) { voice.pause(); end(true); } else if (stopGap) { stopGap(); finish(); } };
+      me.replay = () => {
+        if (stopGap) { stopGap(); stopGap = null; }
+        stopEst && stopEst();
+        caption(spk, text); showBar(opts.film); duck(true);
+        play();
+      };
+      play();
+      return () => { stopGap && stopGap(); stopEst && stopEst(); unlock(); fin = true; if (curLine === me) curLine = null; voice.onended = null; voice.pause(); duck(false); };
     });
   }
   const est = (t) => 900 + t.length * 58;
@@ -1265,8 +1304,12 @@
     sceneEl.classList.remove("dim");
     if (R.state()) {}
   }
-  let running = null;
+  let running = null, started = false;
   async function go(name) {
+    setPaused(false);
+    started = true;
+    document.body.classList.add("playing");
+    chSaid = 0; curLine = null;
     ctl.abort();
     ctl = new AbortController();
     cleanup();
@@ -1278,7 +1321,9 @@
     const my = ctl;
     try {
       while (n && my === ctl) {
+        if (segOf(n) !== segOf(running)) chSaid = 0;
         running = n;
+        drawSeek();
         n = await CH[n]();
       }
     } catch (e) {
@@ -1289,20 +1334,109 @@
 
   /* presenter menu */
   function drawPresenter() {
-    $("#presenter").innerHTML = `<h2>Chapters</h2><p>Jump to any part. Keys: P menu · C captions · M sound · T transcript · R replay line · N note</p>` +
+    $("#presenter").innerHTML = `<h2>Chapters</h2><p>Jump to any part. Keys: Space pause · ← replay line · → skip line · P menu · C captions · M sound · T transcript · N note</p>` +
       FLOW_LABELS.map(([g, items]) => `<div class="grp">${g}</div>` + items.map(([id, t, s]) => `<button class="jump" data-ch="${id}">${t}<small>${s}</small></button>`).join("")).join("");
-    $("#presenter").querySelectorAll("[data-ch]").forEach((b) => (b.onclick = () => { startAudio(); go(b.dataset.ch); }));
+    $("#presenter").querySelectorAll("[data-ch]").forEach((b) => (b.onclick = () => begin(b.dataset.ch)));
   }
   drawPresenter();
 
+  /* ---------------- player: pause, replay, skip, chapter seek ---------------- */
+  /* Chapters on the seek bar: [id, title, rough seconds (sets the width), lines on the main path (sets the fill)] */
+  const SEG = [
+    ["opening", "Opening film", 50, 5], ["watch", "Watch one go through", 80, 12], ["tryit", "Try one with help", 110, 9],
+    ["d1", "Build the request (06:40)", 110, 8], ["d3", "The plan changes (09:15)", 60, 3], ["d4", "Read the status (11:30)", 50, 4],
+    ["d5", "Confirm arrival (Day 2)", 60, 5], ["e", "The other side of the desk", 80, 4], ["debrief", "Debrief and job aid", 30, 2],
+  ];
+  const segOf = (n) => (n === "do" || n === "d2" ? "d1" : n);
+  const segIdx = () => SEG.findIndex((g) => g[0] === segOf(running));
+  const seekEl = $("#seek");
+  seekEl.innerHTML = SEG.map(([id, t, sec], i) =>
+    `<button class="seg" data-seg="${id}" style="flex:${sec}" aria-label="Chapter ${i + 1} of ${SEG.length}: ${t}"><span class="trk"><span class="fill"></span></span><span class="tip">${i + 1}. ${t}</span></button>`).join("");
+  seekEl.querySelectorAll(".seg").forEach((b) => (b.onclick = () => begin(b.dataset.seg)));
+  function drawSeek() {
+    const ci = segIdx();
+    seekEl.querySelectorAll(".seg").forEach((b, i) => {
+      b.classList.toggle("done", i < ci);
+      b.classList.toggle("cur", i === ci);
+      b.toggleAttribute("aria-current", i === ci);
+      if (i !== ci) b.querySelector(".fill").style.width = i < ci ? "100%" : "0";
+    });
+    const g = SEG[Math.max(0, ci)];
+    $("#plNum").textContent = `Chapter ${Math.max(0, ci) + 1} of ${SEG.length}`;
+    $("#plName").textContent = g[1];
+  }
+  drawSeek();
+  /* live state: fill of the current chapter, and whether there is a line to replay or skip */
+  function playerLoop() {
+    const ci = segIdx();
+    if (ci >= 0 && started) {
+      let part = 0;
+      if (curLine && !curLine.spoken && P.sound && voice.duration > 0) part = Math.min(1, voice.currentTime / voice.duration);
+      else if (curLine && curLine.spoken) part = 1;
+      const f = Math.min(0.97, Math.max(0, (chSaid - 1 + part) / SEG[ci][3]));
+      const fill = seekEl.children[ci]?.querySelector(".fill");
+      if (fill) fill.style.width = (f * 100).toFixed(1) + "%";
+    }
+    $("#plSkip").disabled = !curLine;
+    $("#plBack").disabled = !started || (!curLine && !lastLine);
+    requestAnimationFrame(playerLoop);
+  }
+  requestAnimationFrame(playerLoop);
+
+  /* pause freezes the voice, sound, film clips, animations and every timer in the script */
+  const held = [];
+  function setPaused(v) {
+    if (v === PAUSED || (v && !started)) return;
+    PAUSED = v;
+    document.body.classList.toggle("playing", !v);
+    $("#pauseOv").classList.toggle("on", v);
+    $("#plPlay").setAttribute("aria-label", v ? "Play (Space)" : "Pause (Space)");
+    $("#plPlay").title = v ? "Play (Space)" : "Pause (Space)";
+    if (v) {
+      held.length = 0;
+      [voice, music, ambA, ambB, ringA, ...sceneEl.querySelectorAll("video")].forEach((a) => { if (!a.paused) { a.pause(); held.push(a); } });
+      stage.getAnimations({ subtree: true }).forEach((a) => { if (a.playState === "running") { a.pause(); a.__held = true; } });
+      $("#pauseOv").focus();
+    } else {
+      held.splice(0).forEach((a) => a.play().catch(() => {}));
+      stage.getAnimations({ subtree: true }).forEach((a) => { if (a.__held) { a.__held = false; a.play(); } });
+    }
+  }
+  function replayLine() {
+    if (!started) return;
+    setPaused(false);
+    if (curLine) { curLine.replay(); return; }
+    if (!lastLine) return;
+    const [spk, text] = LINES[lastLine];
+    caption(spk, text); showBar();
+    const back = () => { if (task) drawTask(); };
+    if (P.sound) { voice.src = VO(lastLine); voice.playbackRate = RATE[lastLine] || 1; voice.onended = back; voice.play().catch(() => {}); }
+    else after(est(text), back);
+  }
+  function skipLine() { if (curLine) { setPaused(false); curLine.skip(); } }
+  function begin(ch) {
+    if (!started) {
+      toggleCc($("#optCc").checked);
+      toggleSnd($("#optSnd").checked);
+      setRm($("#optRm").checked);
+    }
+    startAudio();
+    go(ch);
+  }
+  $("#plPlay").onclick = () => (started ? setPaused(!PAUSED) : begin(startAt));
+  $("#pauseOv").onclick = () => setPaused(false);
+  $("#plBack").onclick = replayLine;
+  $("#plSkip").onclick = skipLine;
+  document.addEventListener("visibilitychange", () => { if (document.hidden) setPaused(true); });
+
   /* HUD buttons + keys */
-  function toggleCc(v) { P.cc = v ?? !P.cc; $("#ccBtn").setAttribute("aria-pressed", P.cc); bar.classList.toggle("nocc", !P.cc && !bar.classList.contains("task")); }
+  function toggleCc(v) { P.cc = v ?? !P.cc; $("#ccBtn").setAttribute("aria-pressed", P.cc); $("#optCc").checked = P.cc; bar.classList.toggle("nocc", !P.cc && !bar.classList.contains("task")); }
   function toggleSnd(v) {
     P.sound = v ?? !P.sound;
     $("#sndBtn").setAttribute("aria-pressed", P.sound);
-    $("#sndBtn").textContent = P.sound ? "🔊" : "🔇";
+    $("#optSnd").checked = P.sound;
     if (!P.sound) { [music, ambA, ambB, voice, ringA].forEach((a) => a.pause()); }
-    else { if (musicVol) setMusic(musicVol); }
+    else if (!PAUSED) { if (musicVol) setMusic(musicVol); }
   }
   $("#ccBtn").onclick = () => toggleCc();
   $("#sndBtn").onclick = () => toggleSnd();
@@ -1311,25 +1445,22 @@
   addEventListener("keydown", (e) => {
     if (e.target.matches("input, textarea, select")) return;
     const k = e.key.toLowerCase();
-    if (k === "p") $("#presenter").classList.toggle("on");
+    if ((k === " " || k === "k") && !e.target.matches("button")) { e.preventDefault(); started ? setPaused(!PAUSED) : begin(startAt); }
+    else if (k === "arrowleft" && !e.target.closest("#seek")) replayLine();
+    else if (k === "arrowright" && !e.target.closest("#seek")) skipLine();
+    else if (k === "p") $("#presenter").classList.toggle("on");
     else if (k === "c") toggleCc();
     else if (k === "m") toggleSnd();
     else if (k === "t") $("#transcript").classList.toggle("on");
     else if (k === "n" && $("#noteBtn").classList.contains("on")) showNote(!$("#notePop").classList.contains("on"));
-    else if (k === "r" && lastLine && P.sound) { voice.src = VO(lastLine); voice.play().catch(() => {}); }
+    else if (k === "r") replayLine();
     else if (k === "escape") { $("#presenter").classList.remove("on"); $("#transcript").classList.remove("on"); showNote(false); }
   });
 
   /* start */
   let audioStarted = false;
   function startAudio() { audioStarted = true; }
-  $("#startBtn").onclick = () => {
-    toggleCc($("#optCc").checked);
-    toggleSnd($("#optSnd").checked);
-    setRm($("#optRm").checked);
-    startAudio();
-    go(startAt);
-  };
+  $("#startBtn").onclick = () => begin(startAt);
 
   /* boot */
   R.mount($("#roads"));

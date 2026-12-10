@@ -15,8 +15,9 @@ button{font-family:inherit}
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 #viewport{position:fixed;inset:0}
-#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:50% 50%;overflow:hidden;background:#000;
+#frame{position:absolute;left:50%;top:50%;width:1280px;height:780px;transform-origin:50% 50%;
   box-shadow:0 0 0 1px #1c2c2e, 0 30px 80px rgba(0,0,0,.6)}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:hidden;background:#000}
 :focus-visible{outline:3px solid var(--ochre);outline-offset:2px}
 
 /* ---------- scene (film) ---------- */
@@ -399,3 +400,46 @@ body.rm .r-body{scroll-behavior:auto}
 
 /* narrator speaking: practice screen waits (see LISTEN in app.js) */
 #monitor.listening{cursor:progress}
+
+/* ---------- player bar (below the scene) ---------- */
+#player{position:absolute;left:0;top:720px;width:1280px;height:60px;display:flex;align-items:center;gap:6px;padding:0 14px;
+  background:#0a1517;border-top:1px solid rgba(255,255,255,.1);color:var(--cream);z-index:5}
+.pl-btn{height:42px;min-width:42px;padding:0 10px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--cream);
+  display:inline-grid;place-items:center;cursor:pointer;font-size:15px;font-weight:800;letter-spacing:.02em}
+.pl-btn svg{width:24px;height:24px;fill:currentColor}
+.pl-btn:hover{background:rgba(255,255,255,.1)}
+.pl-btn:disabled{opacity:.35;cursor:default;background:transparent}
+.pl-btn[aria-pressed="false"]{opacity:.55;text-decoration:line-through}
+#plPlay{background:var(--ember);color:#fff;min-width:50px;border-radius:50%;height:46px;width:46px;padding:0;margin-right:4px}
+#plPlay:hover{background:#cf5a24}
+#plPlay .i-pause{display:none}
+body.playing #plPlay .i-play{display:none}
+body.playing #plPlay .i-pause{display:block}
+#sndBtn .i-off{display:none}
+#sndBtn[aria-pressed="false"]{text-decoration:none}
+#sndBtn[aria-pressed="false"] .i-on{display:none}
+#sndBtn[aria-pressed="false"] .i-off{display:block}
+.pl-where{display:flex;flex-direction:column;justify-content:center;width:212px;flex:none;margin-left:8px;line-height:1.15;overflow:hidden}
+.pl-where small{font-size:13px;font-weight:700;color:var(--ochre);letter-spacing:.04em;text-transform:uppercase}
+.pl-where span{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#seek{flex:1;display:flex;gap:4px;align-items:center;height:42px;margin:0 10px}
+.seg{position:relative;height:42px;padding:0;border:0;background:transparent;cursor:pointer;display:flex;align-items:center}
+.seg .trk{position:relative;display:block;width:100%;height:8px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden;transition:height .15s}
+.seg .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ember);border-radius:4px}
+.seg.done .fill{width:100%;background:#c9894f}
+.seg:hover .trk,.seg:focus-visible .trk,.seg.cur .trk{height:12px}
+.seg .tip{position:absolute;bottom:46px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#f5efe2;color:#18282b;font-size:14px;font-weight:700;
+  padding:6px 10px;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .15s}
+.seg:hover .tip,.seg:focus-visible .tip{opacity:1}
+.seg:first-child .tip{left:0;transform:none}
+.seg:last-child .tip{left:auto;right:0;transform:none}
+.pl-right{display:flex;gap:4px;align-items:center}
+
+/* ---------- pause ---------- */
+#pauseOv{position:absolute;inset:0;z-index:85;border:0;padding:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  background:rgba(5,12,13,.58);backdrop-filter:blur(2px);color:var(--cream);cursor:pointer;font-family:var(--ui)}
+#pauseOv.on{display:flex}
+.po-disc{width:110px;height:110px;border-radius:50%;background:var(--ember);display:grid;place-items:center;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.po-disc svg{width:56px;height:56px;margin-left:6px}
+.po-t{font-size:34px;font-weight:900;margin-top:8px}
+.po-s{font-size:19px;font-weight:600;color:#dfe7e4}

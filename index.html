@@ -13,6 +13,7 @@
 </head>
 <body>
 <div id="viewport">
+ <div id="frame">
   <div id="stage" aria-label="ROADS practice shift">
     <div id="scene" aria-hidden="false"></div>
     <div class="place-tag" id="placeTag"></div>
@@ -36,10 +37,6 @@
       <div id="medalTray" aria-label="Medals earned"></div>
       <div class="hud-right">
         <button class="hud-btn" id="noteBtn" title="Priya's note (N)">📝 Note</button>
-        <button class="hud-btn" id="ccBtn" aria-pressed="true" title="Captions (C)">CC</button>
-        <button class="hud-btn" id="sndBtn" aria-pressed="true" title="Sound (M)">🔊</button>
-        <button class="hud-btn" id="trBtn" title="Transcript (T)">Transcript</button>
-        <button class="hud-btn" id="menuBtn" title="Chapters (P)">☰</button>
       </div>
     </header>
     <div class="practice-label">Practice copy. Sample data. Not connected to ROADS.</div>
@@ -81,12 +78,29 @@
           <label><input type="checkbox" id="optRm"> Reduce motion</label>
         </div>
       </div>
-      <div class="meta">About 10 minutes · Practice copy. Sample data. Not connected to ROADS. · Chapters: <kbd>P</kbd></div>
+      <div class="meta">About 10 minutes · Practice copy. Sample data. Not connected to ROADS. · Pause any time: <kbd>Space</kbd></div>
     </section>
+
+    <button id="pauseOv" aria-label="Paused. Resume"><span class="po-disc"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="#fff"/></svg></span><span class="po-t">Paused</span><span class="po-s">Click or press Space to carry on</span></button>
 
     <nav id="presenter" aria-label="Chapters"></nav>
     <aside id="transcript" aria-label="Transcript"><h2>Transcript</h2><div id="trList"></div></aside>
   </div>
+
+  <div id="player" role="toolbar" aria-label="Player controls">
+    <button class="pl-btn" id="plPlay" aria-label="Play (Space)" title="Play (Space)"><svg class="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+    <button class="pl-btn" id="plBack" aria-label="Replay this line (Left arrow)" title="Replay this line (←)"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg></button>
+    <button class="pl-btn" id="plSkip" aria-label="Skip to the end of this line (Right arrow)" title="Skip this line (→)"><svg viewBox="0 0 24 24"><path d="M5 6v12l8.5-6zM13.5 6v12L22 12z"/></svg></button>
+    <div class="pl-where"><small id="plNum">Chapter 1 of 9</small><span id="plName">Opening film</span></div>
+    <div id="seek" aria-label="Chapters. Choose one to jump there"></div>
+    <div class="pl-right">
+      <button class="pl-btn txt" id="ccBtn" aria-pressed="true" title="Captions (C)">CC</button>
+      <button class="pl-btn" id="sndBtn" aria-pressed="true" aria-label="Sound (M)" title="Sound (M)"><svg class="i-on" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zm12.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg><svg class="i-off" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zm12.6 3 2.9-2.9-1.4-1.4-2.9 2.9-2.9-2.9-1.4 1.4 2.9 2.9-2.9 2.9 1.4 1.4 2.9-2.9 2.9 2.9 1.4-1.4z"/></svg></button>
+      <button class="pl-btn txt" id="trBtn" title="Transcript (T)">Transcript</button>
+      <button class="pl-btn" id="menuBtn" aria-label="Chapters menu (P)" title="Chapters (P)"><svg viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg></button>
+    </div>
+  </div>
+ </div>
 </div>
 <script src="src/media.js"></script>
 <script src="src/lines.js"></script>
